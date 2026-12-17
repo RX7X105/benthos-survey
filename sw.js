@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='benthic-prototype-v0716';
+const CACHE='benthic-prototype-v0716-label';
 const FILES=['./','./index.html','./style.css','./app.js?v=0716','./manifest.webmanifest'];
 
 self.addEventListener('install',event=>{
