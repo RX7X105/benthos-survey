@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='benthic-prototype-v0714';
-const FILES=['./','./index.html','./style.css','./app.js?v=0714','./manifest.webmanifest'];
+const CACHE='benthic-prototype-v0715';
+const FILES=['./','./index.html','./style.css','./app.js?v=0715','./manifest.webmanifest'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
