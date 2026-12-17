@@ -30,7 +30,7 @@
    <label class="wide">天候その他<input data-basic="天候その他"></label><label class="wide">特記事項<textarea data-basic="特記事項" rows="2"></textarea></label>
   </div>
  </details>
- <details class="card" open><summary>水際の状況</summary><p class="hint top-gap">各小分類につき10欄を表示します。数値のほか「＋」なども入力できます。足りない場合は追加できます。</p><div id="shoreFields" class="shore-groups"></div></details>
+ <details class="card" open><summary>水際の状況</summary><p class="hint top-gap">各項目は空欄のまま、10～100（10刻み）、または「＋」を選択できます。</p><div id="shoreFields" class="shore-groups"></div></details>
  <details class="card" open><summary>調査全体の写真・位置情報</summary>
   <p class="hint top-gap">写真追加時にGPS位置の取得を試みます。位置情報を許可しない場合も写真は保存できます。</p>
   <div class="row wrap"><label class="file-button">写真を追加<input id="surveyPhotos" type="file" accept="image/*" capture="environment" multiple hidden></label><button id="gpsSurvey" class="secondary">現在地を写真に記録</button></div><div id="surveyPhotoList" class="photo-grid"></div>
