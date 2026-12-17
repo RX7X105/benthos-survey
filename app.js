@@ -87,7 +87,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.gpsRecord){const list=district()[b.dataset.gpsRecord][+b.dataset.index]?.photos||[];if(!list.length){alert('この記録に写真がありません。');return}await stampPhotos(list);return}
  if(b.id==='addQuant'){district().quant.push({'コドラート番号':String(district().quant.length+1),photos:[]});renderQuant();schedule();return}
  if(b.id==='addQual'){district().qual.push({photos:[]});renderQual();schedule();return}
- if(b.id==='newSurvey'){if(!confirm('新しい調査を作成しますか？現在の調査は自動保存されます。'))return;await flushSave();current=newSurvey();current.selectedDistrictId=current.districts[0].id;await dbPut(current);hydrate();setTab('basic');$('#saveState').textContent='自動保存済';renderSaved();return}
+ if(b.id==='newSurvey'){await flushSave();current=newSurvey();current.selectedDistrictId=current.districts[0].id;await dbPut(current);hydrate();setTab('basic');$('#saveState').textContent='自動保存済';renderSaved();return}
  if(b.id==='exportBasic'){exportBasic();return}if(b.id==='exportEnvironment'){exportEnvironment();return}if(b.id==='exportPhotos'){await exportPhotosZip();return}
  if(b.id==='backup'){const all=await dbAll();const blob=new Blob([JSON.stringify({format:'benthic-survey-backup-v2',surveys:all},null,2)],{type:'application/json'});const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='底生生物調査バックアップ.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
  if(b.dataset.deleteRecord){const d=district(),k=b.dataset.deleteRecord,i=+b.dataset.index;if(!confirm('この記録を削除しますか？'))return;d[k].splice(i,1);renderRecords();schedule();return}
