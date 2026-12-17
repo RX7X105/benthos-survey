@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b62"><title>底生生物 現地調査ノート</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><small>FIELD SURVEY NOTE</small><h1>底生生物 調査アプリ</h1></div><span id="saveState">未保存</span></header>
+<nav class="tabs"><button class="tab active" data-tab="basic">① 調査基本情報</button><button class="tab" data-tab="environment">② 調査環境詳細</button><button class="tab" data-tab="output">保存・出力</button></nav>
+<main>
+<section id="basic" class="panel active">
+ <div class="section-head"><div><h2>調査基本情報</h2><p>1回の調査に複数の調査地区を登録できます。</p></div></div>
+ <details class="card" open><summary>調査全体の設定・調査地区</summary>
+  <div class="form-grid top-gap">
+   <label class="wide">調査名（調査全体）<input id="surveyName" placeholder="例：○○川 2026年夏季調査"></label>
+   <label>調査地区を選択<select id="districtSelect"></select></label>
+   <div class="button-field"><span>地区の追加・管理</span><div class="row wrap"><button id="addDistrict" class="primary">＋ 地区を追加</button><button id="renameDistrict" class="secondary">地区名変更</button><button id="deleteDistrict" class="danger">地区を削除</button></div></div>
+  </div>
+ </details>
+ <details class="card" open><summary>調査基本情報（選択中の調査地区）</summary>
+  <div class="form-grid top-gap">
+   <label>調査地区名<input data-basic="調査地区"></label><label>調査回<input data-basic="調査回" type="number" min="1"></label>
+   <label>季節<select data-basic="季節"><option value=""> </option><option>不明</option><option>初春</option><option>春</option><option>夏</option><option>秋</option><option>冬</option><option>その他</option><option>他</option></select></label>
+   <label>天候<select data-basic="天候"><option value=""> </option><option>不明</option><option>晴れ</option><option>曇り</option><option>雨</option><option>雪</option><option>その他</option></select></label>
+   <label>調査年月日（開始）<input data-basic="調査年月日(開始)" type="date"></label><label>調査年月日（終了）<input data-basic="調査年月日(終了)" type="date"></label>
+   <label>調査時刻（開始）<div class="time-row"><input data-basic="調査時刻(開始)" type="time"><button type="button" class="time-now" data-time="調査時刻(開始)">現在時刻</button></div></label>
+   <label>調査時刻（終了）<div class="time-row"><input data-basic="調査時刻(終了)" type="time"><button type="button" class="time-now" data-time="調査時刻(終了)">現在時刻</button></div></label>
+   <label>水温（℃）<input data-basic="水温(℃)" type="number" step="0.1"></label><label>電気伝導度（μS/cm）<input data-basic="電気伝導度(μS/cm)" type="number" step="1"></label>
+   <label class="wide">天候その他<input data-basic="天候その他"></label><label class="wide">特記事項<textarea data-basic="特記事項" rows="2"></textarea></label>
+  </div>
+ </details>
+ <details class="card" open><summary>水際の状況</summary><p class="hint top-gap">各小分類につき10欄を表示します。数値のほか「＋」なども入力できます。足りない場合は追加できます。</p><div id="shoreFields" class="shore-groups"></div></details>
+ <details class="card" open><summary>調査全体の写真・位置情報</summary>
+  <p class="hint top-gap">写真追加時にGPS位置の取得を試みます。位置情報を許可しない場合も写真は保存できます。</p>
+  <div class="row wrap"><label class="file-button">写真を追加<input id="surveyPhotos" type="file" accept="image/*" capture="environment" multiple hidden></label><button id="gpsSurvey" class="secondary">現在地を写真に記録</button></div><div id="surveyPhotoList" class="photo-grid"></div>
+ </details>
+</section>
+<section id="environment" class="panel">
+ <div class="section-head"><div><h2>調査環境詳細</h2><p id="districtCaption">選択中の調査地区</p></div></div>
+ <div class="subtabs"><button class="subtab active" data-subtab="quant">定量採集</button><button class="subtab" data-subtab="qual">定性採集</button></div>
+ <div id="quant" class="subpanel active"><details class="card" open><summary>定量採集の記録</summary><p class="hint top-gap">コドラート単位で記録します。湿重量は現地入力項目から除外しています。</p><button id="addQuant" class="primary top-gap">＋ 記録を追加</button><div id="quantList" class="record-list"></div></details></div>
+ <div id="qual" class="subpanel"><details class="card" open><summary>定性採集の記録</summary><p class="hint top-gap">調査対象環境区分・詳細な環境ごとに記録します。</p><button id="addQual" class="primary top-gap">＋ 記録を追加</button><div id="qualList" class="record-list"></div></details></div>
+</section>
+<section id="output" class="panel">
+ <div class="section-head"><div><h2>保存・出力</h2><p>調査全体と各調査地区をこの端末内に保存します。</p></div></div>
+ <details class="card" open><summary>調査データの保存</summary><p class="hint top-gap">入力内容は自動保存されます。ここでは調査全体を保存済みリストに登録します。</p><div class="row wrap top-gap"><button id="saveSurvey" class="primary">この調査を保存</button><button id="newSurvey" class="secondary">新しい調査</button></div><div id="savedList" class="saved-list"></div></details>
+ <details class="card" open><summary>CSV出力（全調査地区をまとめて出力）</summary><p class="hint top-gap">選択中の地区だけでなく、この調査に登録した全地区をまとめて出力します。</p><div class="row wrap top-gap"><button id="exportBasic" class="secondary">① 基本情報CSV</button><button id="exportQuant" class="secondary">② 定量採集CSV</button><button id="exportQual" class="secondary">② 定性採集CSV</button></div></details>
+ <details class="card"><summary>バックアップ・復元</summary><p class="hint top-gap">写真とGPS情報を含む調査データをJSONで書き出せます。復元すると現在の保存データは置き換わります。</p><div class="row wrap top-gap"><button id="backup" class="secondary">バックアップを書き出す</button><label class="file-button">バックアップを復元<input id="restore" type="file" accept="application/json" hidden></label></div></details>
+ <details class="card"><summary>保存済み調査</summary><div id="savedList2" class="saved-list top-gap"></div></details>
+</section>
+</main><footer>試作版 0.2.0 · データは利用中のブラウザ内に保存されます</footer>
+<script src="app.js"></script>
+</body></html>
