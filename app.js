@@ -142,8 +142,8 @@ document.addEventListener('click',async e=>{
   const r=district().qual[+b.dataset.qpAdd],pts=qualPoints(r);
   const key=r['調査対象環境区分']||'';
   const all=district().qual.filter(x=>(x['調査対象環境区分']||'')===key).flatMap(x=>qualPoints(x));
-  const number=Math.max(0,...all.map(p=>p.number||0),...(district().pointCounters?.[key]?[district().pointCounters[key]]:[]))+1;
-  district().pointCounters ||= {};district().pointCounters[key]=number;
+  const usedNumbers=new Set(all.map(p=>Number(p.number)).filter(n=>Number.isInteger(n)&&n>0));
+  let number=1;while(usedNumbers.has(number))number++;
   const p={id:uid(),number,lat:null,lon:null,photos:[]};pts.push(p);schedule();renderQual();
   if(b.dataset.mode==='photo'){
    const input=document.createElement('input');input.type='file';input.accept='image/*';input.setAttribute('capture','environment');
