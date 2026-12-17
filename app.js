@@ -121,6 +121,13 @@ function qualPoints(r){
  }
  return r.envPoints;
 }
+function renumberQualPoints(d,key){
+ let number=0;
+ for(const record of d.qual||[]){
+  if((record['調査対象環境区分']||'')!==key)continue;
+  for(const point of qualPoints(record))point.number=++number;
+ }
+}
 function pointBlock(i,r){
  const pts=qualPoints(r);
  return `<div class="row wrap between"><strong>環境ポイント</strong></div>
@@ -152,7 +159,7 @@ document.addEventListener('click',async e=>{
   const ok=await pointGPS(p);schedule();renderQual();if(!ok)alert('GPSを取得できませんでした。ポイントは保存されています。');return;
  }
  if(b.dataset.qpGps!==undefined){const p=qualPoints(district().qual[+b.dataset.qpGps])[+b.dataset.j];const ok=await pointGPS(p);schedule();renderQual();if(!ok)alert('GPSを取得できませんでした。');return}
- if(b.dataset.qpDel!==undefined){if(confirm('環境ポイントと写真を削除しますか？')){qualPoints(district().qual[+b.dataset.qpDel]).splice(+b.dataset.j,1);schedule();renderQual()}return}
+ if(b.dataset.qpDel!==undefined){if(confirm('環境ポイントと写真を削除しますか？')){const d=district(),record=d.qual[+b.dataset.qpDel],key=record?.['調査対象環境区分']||'';qualPoints(record).splice(+b.dataset.j,1);renumberQualPoints(d,key);schedule();renderQual()}return}
  if(b.dataset.qpPhotoDel!==undefined){qualPoints(district().qual[+b.dataset.qpPhotoDel])[+b.dataset.j].photos.splice(+b.dataset.k,1);schedule();renderQual()}
 },true);
 document.addEventListener('change',async e=>{const el=e.target;if(el.dataset.qpFile!==undefined){const p=qualPoints(district().qual[+el.dataset.qpFile])[+el.dataset.j];await pointPhotos(el.files,p);schedule();renderQual()}},true);
