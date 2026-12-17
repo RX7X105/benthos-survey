@@ -95,7 +95,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.deleteRecord){const d=district(),k=b.dataset.deleteRecord,i=+b.dataset.index;if(!confirm('この記録を削除しますか？'))return;d[k].splice(i,1);renderRecords();schedule();return}
  if(b.dataset.removePhoto){const d=district(),k=b.dataset.removePhoto,i=+b.dataset.index;if(k==='survey')d.surveyPhotos.splice(i,1);else d[k][+b.dataset.record].photos.splice(i,1);renderPhotos();schedule();return}
  if(b.dataset.load){const all=await dbAll(),found=all.find(x=>x.id===b.dataset.load);if(found){current=normalize(found);hydrate();setTab('basic');$('#saveState').textContent='保存済データ'}return}
- if(b.dataset.deleteSurvey){if(!confirm('保存済み調査を削除しますか？'))return;await dbDel(b.dataset.deleteSurvey);renderSaved();return}
+ if(b.dataset.deleteSurvey){if(!confirm('保存済み調査を削除しますか？'))return;const deleteId=b.dataset.deleteSurvey;const deletingCurrent=current.id===deleteId;if(deletingCurrent){clearTimeout(saveTimer);saveTimer=null}await dbDel(deleteId);if(deletingCurrent){const remaining=(await dbAll()).filter(x=>x.id!==DRAFT&&x.id!=='__sequence__').sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(remaining.length){current=normalize(remaining[0]);hydrate();$('#saveState').textContent='保存済データ'}else{current=await createSurvey();hydrate();$('#saveState').textContent='自動保存済'}}renderSaved();return}
 });
 document.addEventListener('change',async e=>{
  const el=e.target;
