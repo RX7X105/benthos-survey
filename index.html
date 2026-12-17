@@ -45,10 +45,10 @@
 <section id="output" class="panel">
  <div class="section-head"><div><h2>保存・出力</h2><p>調査全体と各調査地区をこの端末内に保存します。</p></div></div>
  <details class="card" open><summary>調査データの保存</summary><p class="hint top-gap">入力内容は自動保存されます。ここでは調査全体を保存済みリストに登録します。</p><div class="row wrap top-gap"><button id="saveSurvey" class="primary">この調査を保存</button><button id="newSurvey" class="secondary">新しい調査</button></div><div id="savedList" class="saved-list"></div></details>
- <details class="card" open><summary>CSV出力（全調査地区をまとめて出力）</summary><p class="hint top-gap">選択中の地区だけでなく、この調査に登録した全地区をまとめて出力します。</p><div class="row wrap top-gap"><button id="exportBasic" class="secondary">① 基本情報CSV</button><button id="exportQuant" class="secondary">② 定量採集CSV</button><button id="exportQual" class="secondary">② 定性採集CSV</button></div></details>
+ <details class="card" open><summary>CSV出力（全調査地区をまとめて出力）</summary><p class="hint top-gap">選択中の地区だけでなく、この調査に登録した全地区をまとめて出力します。</p><div class="row wrap top-gap"><button id="exportBasic" class="secondary">① 基本情報CSV</button><button id="exportEnvironment" class="secondary">② 調査環境詳細CSV（定量・定性）</button><button id="exportPhotos" class="secondary">写真一式ZIP</button></div></details>
  <details class="card"><summary>バックアップ・復元</summary><p class="hint top-gap">写真とGPS情報を含む調査データをJSONで書き出せます。復元すると現在の保存データは置き換わります。</p><div class="row wrap top-gap"><button id="backup" class="secondary">バックアップを書き出す</button><label class="file-button">バックアップを復元<input id="restore" type="file" accept="application/json" hidden></label></div></details>
  <details class="card"><summary>保存済み調査</summary><div id="savedList2" class="saved-list top-gap"></div></details>
 </section>
-</main><footer>試作版 0.2.0 · データは利用中のブラウザ内に保存されます</footer>
+</main><footer>試作版 0.7.1 · データは利用中のブラウザ内に保存されます</footer>
 <script src="app.js"></script>
 </body></html>
