@@ -109,3 +109,52 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.basic){district().basic[el.dataset.basic]=el.value;schedule()}else if(el.dataset.shore){district().shore[el.dataset.shore]=el.value;schedule()}else if(el.dataset.recordField){const [kind,idx,key]=el.dataset.recordField.split('|');district()[kind][+idx][key]=el.value;schedule()}else if(el.id==='surveyName'){current.name=el.value;schedule()}});
 (async()=>{try{db=await openDB();const all=await dbAll(),draft=all.find(x=>x.id===DRAFT);if(draft){current=normalize(draft);current.id=uid();current.updatedAt=Date.now();await dbPut(current);await dbDel(DRAFT)}else{const active=all.filter(x=>x.id!==DRAFT).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];if(active)current=normalize(active);else{current=normalize(current);await dbPut(current)}}hydrate();$('#saveState').textContent='自動保存済';renderSaved()}catch(e){alert('端末内保存を初期化できませんでした。IndexedDBを確認してください。');console.error(e)}})();
 if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
+// v0.7.5 定性環境ポイント
+function qualPoints(r){
+ if(!Array.isArray(r.envPoints)){
+  r.envPoints=[];
+  if(r.photos?.length){const p=r.photos[0];r.envPoints.push({id:uid(),number:1,lat:p.lat??null,lon:p.lon??null,accuracy:p.accuracy??null,recordedAt:p.recordedAt||'',photos:r.photos});r.photos=[]}
+ }
+ return r.envPoints;
+}
+function pointBlock(i,r){
+ const pts=qualPoints(r);
+ return `<div class="row wrap between"><strong>環境ポイント</strong></div>
+ <div class="row wrap"><button type="button" data-qp-add="${i}" data-mode="gps">＋ GPSのみ</button><button type="button" data-qp-add="${i}" data-mode="photo">＋ 写真＋GPS</button></div>
+ ${pts.map((p,j)=>`<div class="record-card"><strong>${esc(r['調査対象環境区分']||'環境未設定')}-${p.number}</strong>
+ <small>${p.lat!=null?esc(p.lat+', '+p.lon+' / 精度 '+(p.accuracy??'不明')+'m'):'GPS未取得'}</small>
+ <div class="row wrap"><button type="button" data-qp-gps="${i}" data-j="${j}">現在地を取得</button>
+ <label class="file-button">写真を追加<input hidden type="file" accept="image/*" capture="environment" multiple data-qp-file="${i}" data-j="${j}"></label>
+ <button type="button" data-qp-del="${i}" data-j="${j}">ポイント削除</button></div>
+ <div class="photo-grid">${(p.photos||[]).map((ph,k)=>`<div class="photo"><img src="${ph.data}" alt="写真"><button type="button" data-qp-photo-del="${i}" data-j="${j}" data-k="${k}">×</button><small>写真 ${k+1}</small></div>`).join('')}</div></div>`).join('')}`;
+}
+const originalPhotoBlock=recordPhotoBlock;
+recordPhotoBlock=function(kind,i,r){return kind==='qual'?pointBlock(i,r):originalPhotoBlock(kind,i,r)};
+async function pointGPS(p){try{Object.assign(p,await gps());return true}catch{ return false }}
+async function pointPhotos(files,p){for(const f of files){if(f.type.startsWith('image/')){const ph=await compress(f);ph.registeredAt=new Date().toISOString();p.photos.push(ph)}}}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.qpAdd!==undefined){
+  const r=district().qual[+b.dataset.qpAdd],pts=qualPoints(r);
+  const key=r['調査対象環境区分']||'';
+  const all=district().qual.filter(x=>(x['調査対象環境区分']||'')===key).flatMap(x=>qualPoints(x));
+  const number=Math.max(0,...all.map(p=>p.number||0),...(district().pointCounters?.[key]?[district().pointCounters[key]]:[]))+1;
+  district().pointCounters ||= {};district().pointCounters[key]=number;
+  const p={id:uid(),number,lat:null,lon:null,photos:[]};pts.push(p);schedule();renderQual();
+  if(b.dataset.mode==='photo'){
+   const input=document.createElement('input');input.type='file';input.accept='image/*';input.setAttribute('capture','environment');
+   input.onchange=async()=>{await pointPhotos(input.files,p);schedule();renderQual()};input.click();
+  }
+  const ok=await pointGPS(p);schedule();renderQual();if(!ok)alert('GPSを取得できませんでした。ポイントは保存されています。');return;
+ }
+ if(b.dataset.qpGps!==undefined){const p=qualPoints(district().qual[+b.dataset.qpGps])[+b.dataset.j];const ok=await pointGPS(p);schedule();renderQual();if(!ok)alert('GPSを取得できませんでした。');return}
+ if(b.dataset.qpDel!==undefined){if(confirm('環境ポイントと写真を削除しますか？')){qualPoints(district().qual[+b.dataset.qpDel]).splice(+b.dataset.j,1);schedule();renderQual()}return}
+ if(b.dataset.qpPhotoDel!==undefined){qualPoints(district().qual[+b.dataset.qpPhotoDel])[+b.dataset.j].photos.splice(+b.dataset.k,1);schedule();renderQual()}
+},true);
+document.addEventListener('change',async e=>{const el=e.target;if(el.dataset.qpFile!==undefined){const p=qualPoints(district().qual[+el.dataset.qpFile])[+el.dataset.j];await pointPhotos(el.files,p);schedule();renderQual()}},true);
+function exportPointList(){
+ const rows=[];
+ for(const d of current.districts)for(const r of d.qual)for(const p of qualPoints(r))rows.push([current.name,d.name,r['水域'],r['調査対象環境区分'],p.number,p.lat,p.lon,p.accuracy,p.recordedAt,p.photos.length]);
+ csv('環境ポイント一覧.csv',['調査名','調査地区','水域','調査対象環境区分','ポイント番号','緯度','経度','測位精度(m)','GPS取得日時','写真枚数'],rows);
+}
+const oldZip=exportPhotosZip;
